@@ -1,1 +1,39 @@
-#To be added
+
+R_A Beginner’s Guide_install packages
+
+9. Basic plots
+plot(protein_data$Intensity,
+     main = "Protein Intensity",
+     ylab = "Intensity",
+     xlab = "Sample number")
+
+Bar chart:
+barplot(protein_data$Intensity,
+        names.arg = protein_data$Sample,
+        main = "Intensity by Sample")
+
+
+10. Useful packages
+
+Install once:
+install.packages("tidyverse")
+
+#Load in each new session:
+library(tidyverse)
+
+The tidyverse is particularly useful for data cleaning and plotting:
+library(dplyr)
+
+protein_data |>
+  filter(Intensity > 130) |>
+  select(Sample, Intensity)
+
+Practice exercise
+
+Create a data frame for five samples containing sample ID, protein concentration, and treatment group. Then:
+
+Calculate the mean concentration.
+Select samples above the mean.
+Create a bar plot of concentration by sample.
+Save the filtered data as a CSV file.
+A strong first habit is to write code in scripts rather than only in the Console, add brief comments, and keep raw data separate from processed outputs.
