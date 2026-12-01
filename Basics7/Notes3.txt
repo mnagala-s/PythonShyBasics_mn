@@ -1,1 +1,40 @@
-#To be added
+#R_A Beginner’s Guide_Function_read_save
+
+#6. Conditions and loops
+
+#If–else
+
+value <- 145
+
+if (value > 130) {
+  print("High intensity")
+} else {
+  print("Normal intensity")
+}
+
+#For loop
+
+for (x in 1:5) {
+  print(x)
+}
+
+7. Functions
+
+Functions package reusable code.
+calculate_ratio <- function(a, b) {
+  return(a / b)
+}
+
+calculate_ratio(10, 2)
+
+
+8. Reading and writing files
+
+Read a CSV file:
+data <- read.csv("protein_data.csv")
+
+Write results:
+write.csv(protein_data, "results.csv", row.names = FALSE)
+
+Check your current folder:
+getwd()
