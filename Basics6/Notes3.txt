@@ -1,1 +1,280 @@
-#To be added
+Python Basics by MN : A Beginner’s Guide_Plots_c3
+
+#Python3
+
+import pandas as pd
+import numpy as np
+import matplotlib.pyplot as plt
+import seaborn as sns
+
+###########################
+## 1. A box plot summarises the distribution of a numeric variable across groups:centre line: medianbox: 25th to 75th percentile (IQR)whiskers: typical spread beyond the boxpoints beyond whiskers: potential outliers
+import seaborn as sns
+import matplotlib.pyplot as plt
+
+sns.boxplot(
+    data=df,
+    x="Treatment",
+    y="Intensity"
+)
+
+sns.stripplot(          # Optional: show individual measurements
+    data=df,
+    x="Treatment",
+    y="Intensity",
+    color="black",
+    alpha=0.6,
+    jitter=True
+)
+
+plt.title("Protein intensity by treatment")
+plt.show()
+
+######################
+#In R
+library(ggplot2)
+
+ggplot(df, aes(x = Treatment, y = Intensity)) +
+  geom_boxplot() +
+  geom_jitter(
+    width = 0.15,
+    alpha = 0.6,
+    colour = "black"
+  ) +
+  labs(
+    title = "Protein intensity by treatment",
+    x = "Treatment",
+    y = "Intensity"
+  ) +
+  theme_minimal()
+
+###########
+
+##Colour by group
+#Python
+##sns.boxplot(data=df, x="Treatment", y="Intensity", hue="Condition")
+
+##In R
+ggplot(df, aes(x = Treatment, y = Intensity, fill = Condition)) +
+  geom_boxplot() +
+  theme_minimal()
+#####################
+
+#Log-scale y-axis
+#Python
+sns.boxplot(data=df, x="Treatment", y="Intensity")
+plt.yscale("log")
+
+#R / ggplot2
+ggplot(df, aes(x = Treatment, y = Intensity)) +
+  geom_boxplot() +
+  scale_y_log10() +
+  theme_minimal()
+
+
+###########################################
+
+##2. Scatter plotShows the relationship between two numeric variables.
+#python
+
+sns.scatterplot(data=df, x="Concentration", y="Intensity")
+plt.title("Concentration vs intensity")
+plt.show()
+
+#Colour points by a category:
+sns.scatterplot(data=df, x="Concentration", y="Intensity", hue="Protein")
+
+#Histogram and bins
+A histogram shows the distribution of one numeric variable. bins controls the number of intervals.
+
+sns.histplot(data=df, x="Intensity", bins=20)
+plt.title("Intensity distribution")
+plt.show()
+
+#More bins show finer detail; fewer bins give a simpler overview.python
+
+sns.histplot(data=df, x="Intensity", bins=10, kde=True)
+
+#kde=True adds a smooth density curve.
+##########################################################################
+## 3. Volcano plot
+Typically used for differential-expression or proteomics results:
+x-axis: log2FoldChange
+y-axis: -log10(p-value)Highlight significant changes.
+
+df["neg_log10_p"] = -np.log10(df["p_value"])
+
+df["Significance"] = np.where(
+    (df["p_value"] < 0.05) &
+    (abs(df["log2FoldChange"]) >= 1),
+    "Significant",
+    "Not significant"
+)
+
+sns.scatterplot(
+    data=df,
+    x="log2FoldChange",
+    y="neg_log10_p",
+    hue="Significance",
+    palette={"Significant": "red", "Not significant": "grey"}
+)
+
+plt.axvline(-1, linestyle="--", color="black")
+plt.axvline(1, linestyle="--", color="black")
+plt.axhline(-np.log10(0.05), linestyle="--", color="black")
+plt.title("Volcano plot")
+plt.show()
+###################################
+#Use three categories: red for significant proteins (|log2FoldChange| ≥ 2 and −log10(P) ≥ 3), blue for proteins annotated as membrane in the GO column, and grey otherwise. In the code below, red has priority when a protein meets both criteria.
+
+import numpy as np
+import seaborn as sns
+import matplotlib.pyplot as plt
+
+# df columns: log2FoldChange, p_value, GO
+df["neg_log10_p"] = -np.log10(df["p_value"])
+
+df["Plot_colour"] = np.where(
+    (df["log2FoldChange"].abs() >= 2) &
+    (df["neg_log10_p"] >= 3),
+    "Significant",
+    np.where(
+        df["GO"].str.contains("membrane", case=False, na=False),
+        "Membrane",
+        "Not significant"
+    )
+)
+
+sns.scatterplot(
+    data=df,
+    x="log2FoldChange",
+    y="neg_log10_p",
+    hue="Plot_colour",
+    palette={
+        "Significant": "red",
+        "Membrane": "blue",
+        "Not significant": "lightgrey"
+    },
+    alpha=0.7
+)
+
+plt.axvline(-2, color="black", linestyle="--")
+plt.axvline(2, color="black", linestyle="--")
+plt.axhline(3, color="black", linestyle="--")
+plt.xlabel("log2 fold change")
+plt.ylabel("-log10(P value)")
+plt.title("Volcano plot")
+plt.show()
+
+#################################
+
+##R/ggplot2
+
+library(dplyr)
+library(ggplot2)
+
+df <- df %>%
+  mutate(
+    neg_log10_p = -log10(p_value),
+    Plot_colour = case_when(
+      abs(log2FoldChange) >= 2 & neg_log10_p >= 3 ~ "Significant",
+      grepl("membrane", GO, ignore.case = TRUE) ~ "Membrane",
+      TRUE ~ "Not significant"
+    )
+  )
+
+ggplot(df, aes(x = log2FoldChange, y = neg_log10_p,
+               colour = Plot_colour)) +
+  geom_point(alpha = 0.7) +
+  geom_vline(xintercept = c(-2, 2), linetype = "dashed") +
+  geom_hline(yintercept = 3, linetype = "dashed") +
+  scale_colour_manual(values = c(
+    "Significant" = "red",
+    "Membrane" = "blue",
+    "Not significant" = "lightgrey"
+  )) +
+  labs(
+    title = "Volcano plot",
+    x = "log2 fold change",
+    y = "-log10(P value)",
+    colour = ""
+  ) +
+  theme_minimal()
+
+######################################################
+#use red for upregulated proteins (log2FoldChange ≥ 2) and 
+#green for downregulated proteins (log2FoldChange ≤ −2), provided −log10(P value) ≥ 3.
+# Membrane proteins remain blue; significant proteins take priority.
+#df["Plot_colour"] = np.select(
+    [
+        (df["log2FoldChange"] >= 2) & (df["neg_log10_p"] >= 3),
+        (df["log2FoldChange"] <= -2) & (df["neg_log10_p"] >= 3),
+        df["GO"].str.contains("membrane", case=False, na=False)
+    ],
+    [
+        "Upregulated",
+        "Downregulated",
+        "Membrane"
+    ],
+    default="Not significant"
+)
+
+sns.scatterplot(
+    data=df,
+    x="log2FoldChange",
+    y="neg_log10_p",
+    hue="Plot_colour",
+    palette={
+        "Upregulated": "red",
+        "Downregulated": "green",
+        "Membrane": "blue",
+        "Not significant": "lightgrey"
+    },
+    alpha=0.7
+)
+
+plt.axvline(-2, color="black", linestyle="--")
+plt.axvline(2, color="black", linestyle="--")
+plt.axhline(3, color="black", linestyle="--")
+plt.show()
+
+################
+#R/ggplot
+
+df <- df %>%
+  mutate(
+    Plot_colour = case_when(
+      log2FoldChange >= 2 & neg_log10_p >= 3 ~ "Upregulated",
+      log2FoldChange <= -2 & neg_log10_p >= 3 ~ "Downregulated",
+      grepl("membrane", GO, ignore.case = TRUE) ~ "Membrane",
+      TRUE ~ "Not significant"
+    )
+  )
+
+scale_colour_manual(values = c(
+  "Upregulated" = "red",
+  "Downregulated" = "green",
+  "Membrane" = "blue",
+  "Not significant" = "lightgrey"
+))
+
+#######################
+
+#4. Hierarchical clustering
+Hierarchical clustering groups similar samples or proteins and displays the result as a heatmap with dendrograms.
+
+# Rows = proteins; columns = samples
+data_matrix = df.set_index("Protein")[["Sample_1", "Sample_2", "Sample_3"]]
+
+sns.clustermap(
+    data_matrix,
+    method="average",       # linkage method
+    metric="euclidean",     # distance measurement
+    cmap="vlag",
+    standard_scale=0        # scale each protein/row
+)
+plt.show()
+
+#################################
+#For clustering, ensure the input contains only numeric columns and deal with missing values first:
+data_matrix = data_matrix.dropna()
