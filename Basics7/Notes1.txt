@@ -1,1 +1,51 @@
-#To be added
+R Basics: A Beginner’s Guide by MN_C1
+
+#R is a programming language widely used for statistics, data analysis, and visualisation.
+
+#1. Getting started
+
+Install R and an editor such as RStudio. In RStudio, you will commonly use:
+
+Console - run commands directly
+Script - save reusable code in .R files
+Environment - view objects you created
+Plots - display charts
+
+Use # to write a comment:
+
+###################################
+
+#2. Variables and basic data types
+
+Assign a value with <-:
+name <- "Manjula"
+age <- 30
+score <- 92.5
+is_complete <- TRUE
+
+
+#Common data types:
+Type	Example
+Numeric	3.14, 25
+Character/text	"protein"
+Logical	TRUE, FALSE
+Integer	25L
+
+#Check an object’s type:
+class(score)
+
+
+######################################
+#3. Vectors
+
+#A vector stores multiple values of the same type.
+samples <- c("S1", "S2", "S3")
+intensity <- c(120, 145, 132)
+
+#Access items by position:
+
+mean(intensity)
+sum(intensity)
+max(intensity)
+min(intensity)
+length(intensity)
