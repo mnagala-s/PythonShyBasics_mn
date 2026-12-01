@@ -1,1 +1,36 @@
-#To be added
+R A Beginner’s Guide_dataframe
+
+#4. Data frames
+
+#A data frame is a table: rows are observations and columns are variables.
+protein_data <- data.frame(
+  Sample = c("S1", "S2", "S3"),
+  Protein = c("P53", "P53", "P53"),
+  Intensity = c(120, 145, 132)
+)
+
+protein_data
+
+#Inspect it:
+
+head(protein_data)
+str(protein_data)
+summary(protein_data)
+
+#Select a column:
+protein_data$Intensity
+
+#Filter rows:
+protein_data[protein_data$Intensity > 130, ]
+
+
+#5. Operators
+5 + 3       # addition
+5 - 3       # subtraction
+5 * 3       # multiplication
+5 / 3       # division
+5 ^ 3       # power
+
+5 > 3       # greater than
+5 == 5      # equal to
+5 != 3      # not equal to
