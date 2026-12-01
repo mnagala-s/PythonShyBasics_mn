@@ -1,1 +1,151 @@
-#To be added
+Python Basics_Class2: A Beginner’s Guide Training material1 by MN
+Python is an interpreted, general-purpose programming language with clear, readable syntax. Indentation defines code blocks-use consistent four-space indentation.
+These notes follow the main introductory Python topics : variables, built-in data types, functions, modules, files, and classes
+
+1. Output, comments and variables 
+Variables are created when you assign a value. Python is case-sensitive: score and Score differ.
+x = 5
+x = "now text"    # A variable may be reassigned to another type
+
+#For tuples len() returns the number of items in the tuple:
+mytuple = ("apple", "banana", "cherry")
+
+print(len(mytuple))
+##############################################
+
+2. Core data types
+text = "DNA"                         # str
+count = 10                           # int
+ratio = 0.75                         # float
+active = True                        # bool
+missing = None                       # NoneType
+
+samples = ["S1", "S2", "S3"]         # list: ordered, mutable
+coordinates = (10, 20)               # tuple: ordered, immutable
+result = {"protein": "P53", "mw": 53} # dict: key–value pairs
+genes = {"BRCA1", "TP53"}            # set: unique values
+
+Check a type with type(value).
+#int() - constructs an integer number from an integer literal, a float literal (by removing all decimals), or a string literal (providing the string represents a whole number)
+#float() - constructs a float number from an integer literal, a float literal or a string literal (providing the string represents a float or an integer)
+#str() - constructs a string from a wide variety of data types, including strings, integer literals and float literals
+y = int(2.8) # y will be 2
+y = float(2.8)   # y will be 2.8
+w = float("4.2") # w will be 4.2
+z = str(3.0)  # z will be '3.0'
+##########################################
+3. Strings
+sequence = "ATGCGT"
+print(sequence[0])        # A
+print(sequence[-1])       # T
+print(sequence[1:4])      # TGC
+print(sequence.upper())   # ATGCGT
+print(len(sequence))      # 6
+
+#Use f-strings to insert variables into text:
+protein = "P53"
+mass_kda = 53
+print(f"{protein} has a mass of about {mass_kda} kDa.")
+#############################################
+
+4. Conditions
+score = 82
+
+if score >= 90:
+    grade = "A"
+elif score >= 70:
+    grade = "B"
+else:
+    grade = "C"
+
+Comparison operators: ==, !=, >, <, >=, <=.
+Logical operators: and, or, not.
+#############################################
+5. Loops
+for sample in ["S1", "S2", "S3"]:
+    print(sample)
+
+count = 1
+while count <= 3:
+    print(count)
+    count += 1
+#############################################
+Useful controls:
+break stops a loop.
+continue skips to the next iteration.
+range(5) produces 0, 1, 2, 3, 4.
+#############################################
+6. Lists and dictionaries
+proteins = ["P53", "ACTB"]
+proteins.append("GAPDH")
+proteins.remove("ACTB")
+
+sample = {"id": "S01", "concentration": 2.5}
+print(sample["id"])
+sample["status"] = "passed"
+
+Use .get("key") when a dictionary key may be absent:
+
+status = sample.get("status", "unknown")
+
+#############################################
+
+7. FunctionsFunctions package reusable logic.
+
+def molecular_weight_summary(protein, mass_kda):
+    return f"{protein}: {mass_kda} kDa"
+
+print(molecular_weight_summary("P53", 53))
+
+Parameters receive inputs; return sends a result back to the caller.
+
+def average(values):
+    return sum(values) / len(values)
+
+
+#############################################
+8. Error handling
+try:
+    value = float("not_a_number")
+except ValueError:
+    print("Enter a valid number.")
+Use try/except around operations that may fail, such as number conversion or file access
+######################################
+
+9. Files
+Use with open(...) so Python closes the file automatically.
+# Write
+with open("notes.txt", "w") as file:
+    file.write("Protein analysis notes\n")
+
+# Read
+with open("notes.txt", "r") as file:
+    content = file.read()
+    print(content)
+
+Common modes: "r" read, "w" overwrite/write, "a" append.
+###########################################
+10. Modules
+Modules provide reusable functions.
+import math
+print(math.sqrt(64))
+
+from datetime import date
+print(date.today())
+
+#############################################
+11. Classes and objects
+A class is a blueprint for objects.
+class Protein:
+    def __init__(self, name, mass_kda):
+        self.name = name
+        self.mass_kda = mass_kda
+
+    def describe(self):
+        return f"{self.name}: {self.mass_kda} kDa"
+
+p53 = Protein("P53", 53)
+print(p53.describe())
+###################################################
+
+Practice tasksStore five sample concentrations in a list and calculate their average. Create a dictionary for a protein containing its name, accession and molecular mass. Write a function that returns "Pass" if a concentration is within a chosen range. Read a text file containing one protein name per line and print each name.
