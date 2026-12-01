@@ -1,1 +1,57 @@
-#To be added
+#Python Shiny Basics: A Beginner’s Guide_c1_bar
+#Install the required libraries once:
+pip install shiny matplotlib pandas
+
+#Run the app from the folder containing app.py:
+#shiny run --reload app.py
+#script
+# app.py
+from shiny import App, ui, render, reactive
+import matplotlib.pyplot as plt
+import pandas as pd
+
+# Example data
+data = pd.DataFrame({
+    "Sample": ["S1", "S2", "S3", "S4", "S5"],
+    "Intensity": [120, 145, 132, 168, 155]
+})
+
+app_ui = ui.page_fluid(
+    ui.h2("Protein Intensity by Sample"),
+
+    ui.layout_sidebar(
+        ui.sidebar(
+            ui.input_slider(
+                "min_intensity",
+                "Minimum intensity",
+                min=0,
+                max=200,
+                value=0
+            )
+        ),
+
+        ui.output_plot("bar_plot")
+    )
+)
+
+def server(input, output, session):
+
+    @reactive.calc
+    def filtered_data():
+        return data[data["Intensity"] >= input.min_intensity()]
+
+    @output
+    @render.plot
+    def bar_plot():
+        df = filtered_data()
+
+        fig, ax = plt.subplots()
+        ax.bar(df["Sample"], df["Intensity"], color="steelblue")
+        ax.set_title("Protein Intensity by Sample")
+        ax.set_xlabel("Sample")
+        ax.set_ylabel("Intensity")
+        ax.set_ylim(0, 200)
+
+        return fig
+
+app = App(app_ui, server)
