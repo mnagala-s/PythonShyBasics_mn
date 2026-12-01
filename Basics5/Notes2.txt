@@ -1,1 +1,78 @@
 #To be added
+#Python Shiny Basics: A Beginner’s Guide _scatter
+
+# app.py
+from shiny import App, ui, render, reactive
+import matplotlib.pyplot as plt
+import pandas as pd
+
+# Example protein-analysis data
+data = pd.DataFrame({
+    "Sample": ["S1", "S2", "S3", "S4", "S5", "S6"],
+    "Concentration": [10, 15, 22, 30, 38, 45],
+    "Signal_Intensity": [120, 165, 210, 290, 345, 410]
+})
+
+app_ui = ui.page_fluid(
+    ui.h2("Protein Concentration vs Signal Intensity"),
+
+    ui.layout_sidebar(
+        ui.sidebar(
+            ui.input_slider(
+                "min_concentration",
+                "Minimum concentration",
+                min=0,
+                max=50,
+                value=0
+            ),
+            ui.input_checkbox(
+                "show_labels",
+                "Show sample labels",
+                value=True
+            )
+        ),
+
+        ui.output_plot("scatter_plot")
+    )
+)
+
+def server(input, output, session):
+
+    @reactive.calc
+    def filtered_data():
+        return data[
+            data["Concentration"] >= input.min_concentration()
+        ]
+
+    @output
+    @render.plot
+    def scatter_plot():
+        df = filtered_data()
+
+        fig, ax = plt.subplots(figsize=(8, 5))
+
+        ax.scatter(
+            df["Concentration"],
+            df["Signal_Intensity"],
+            color="teal",
+            s=80,
+            alpha=0.8
+        )
+
+        if input.show_labels():
+            for _, row in df.iterrows():
+                ax.annotate(
+                    row["Sample"],
+                    (row["Concentration"], row["Signal_Intensity"]),
+                    xytext=(5, 5),
+                    textcoords="offset points"
+                )
+
+        ax.set_title("Protein Concentration vs Signal Intensity")
+        ax.set_xlabel("Concentration (µg/mL)")
+        ax.set_ylabel("Signal intensity")
+        ax.grid(True, alpha=0.3)
+
+        return fig
+
+app = App(app_ui, server)
