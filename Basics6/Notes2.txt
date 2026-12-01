@@ -1,1 +1,246 @@
-#To be added
+Python Basics by MN: A Beginner’s Guide_dataframe_C2
+Python_intro2_dataframe
+
+Pandas DataFrame - learning notes
+A DataFrame is a two-dimensional table of labelled rows and columns-similar to an Excel worksheet or a database table. 
+Pandas is the main Python library for working with DataFrames.
+
+import pandas as pd
+
+#head(), tail(), info(), creating DataFrames from dictionaries, reading CSV/JSON files, custom indexes, and row selection through .loc[].
+###########################################
+##1.Create a DataFrame
+#code
+data = {
+    "Sample_ID": ["S01", "S02", "S03"],
+    "Protein": ["P53", "ACTB", "GAPDH"],
+    "Concentration_mg_mL": [2.4, 1.8, 3.1]
+}
+
+df = pd.DataFrame(data)
+print(df)
+
+
+##########
+#option2
+df = pd.DataFrame({
+    "Sample_ID": ["S01", "S02", "S03", "S04"],
+    "Protein": ["P53", "ACTB", "GAPDH", "P53"],
+    "Concentration": [2.4, 1.8, 3.1, 2.7],
+    "Status": ["Pass", "Pass", "Review", "Pass"]
+})
+print(df)
+
+##################################
+##2. Inspect data
+df.head()        # First 5 rows
+df.tail()        # Last 5 rows
+df.info()        # Columns, data types, missing values
+df.shape         # (number_of_rows, number_of_columns)
+df.columns       # Column names
+df.describe()    # Summary statistics for numeric columns
+#####################################
+#ensure the input contains only numeric columns
+
+data_matrix = data_matrix.dropna()
+
+
+########################################
+## 3. Select columns
+
+df["Protein"]                         # One column → Series
+df[["Protein", "Concentration_mg_mL"]] # Multiple columns → DataFrame
+
+#######################
+## 4. Select rows: loc and iloc
+
+df.loc[0]             # Row with index label 0
+df.loc[0:1]           # Labels 0 through 1 (inclusive)
+df.loc[[0, 2]]        # Selected labels
+df.loc[[0, 3]]        # Only rows 0 and 3
+
+#iloc
+df.iloc[0]            # First row by position
+df.iloc[0:2]          # First two rows; stop position excluded
+df.iloc[0:3]          # First three rows; endpoint excluded
+df.iloc[[0, 3]]       # First and fourth rows
+
+#loc
+df.loc[0]              # Row labelled 0
+df.loc[0:2]            # Rows 0, 1, 2; endpoint included
+df.loc["run_A":"run_C"]
+
+########################
+
+## 5. Select rows and columns
+
+#Syntax df.loc[row_labels, column_labels]
+df.loc[0:2, "Protein"]                 # One column from chosen rows
+df.loc[0:2, ["Protein", "Status"]]     # Multiple columns from chosen rows
+df.loc["run_A":"run_C", ["Protein", "Concentration"]]
+
+##df.iloc[row_positions, column_positions]
+df.iloc[0:3, 1]                        # Rows 0–2, column at position 1
+df.iloc[0:3, [1, 2]]                   # Rows 0–2, columns 1 and 2
+df.iloc[[0, 3], [1, 2]]                # First and fourth rows, columns 1 and 2
+##############################
+
+##Filter rows
+
+# All columns, only concentrations above 2.5
+df[df["Concentration"] > 2.5]
+
+high_conc = df[df["Concentration_mg_mL"] > 2.5]
+
+#Results
+  Sample_ID Protein  Concentration  Status
+2       S03   GAPDH            3.1  Review
+3       S04     P53            2.7  Pass
+
+
+#Filter with more than one condition
+# Concentration > 2 AND status equals Pass
+df[
+    (df["Concentration"] > 2) &
+    (df["Status"] == "Pass")
+]
+
+
+# Multiple conditions
+selected = df[
+    (df["Concentration_mg_mL"] > 2) &
+    (df["Protein"] != "GAPDH")
+]
+
+# Protein is P53 OR concentration is greater than 3
+df[
+    (df["Protein"] == "P53") |
+    (df["Concentration"] > 3)
+]
+
+#Use & for and, | for or, and put each condition in parentheses.
+
+
+#Select rows using conditions
+
+df[df["Concentration"] > 2.5]
+
+df[df["Protein"] == "P53"]
+
+df[
+    (df["Concentration"] > 2) &
+    (df["Status"] == "Pass")
+]
+
+#Filter rows and select only certain columns
+#Syntax df.loc[
+    row_condition,
+    ["Column1", "Column2"]
+]
+
+
+# Rows: Concentration > 2
+# Columns: Sample_ID and Protein
+df.loc[
+    df["Concentration"] > 2,
+    ["Sample_ID", "Protein"]
+]
+
+# Rows: Protein equals P53
+# Columns: Sample_ID, Concentration, Status
+df.loc[
+    df["Protein"] == "P53",
+    ["Sample_ID", "Concentration", "Status"]
+]
+
+#######################
+
+##Use named row indexes
+df.index = ["run_A", "run_B", "run_C", "run_D"]
+
+df.loc["run_B"]    # Select one named row
+df.loc["run_A":"run_C", ["Protein", "Concentration"]]
+
+
+###################################
+#Quick reminder
+
+Task	Recommended selection
+Select one or more columns	df["Column"] or df[["Col1", "Col2"]]
+Select using index labels	df.loc[...]
+Select using numerical positions	df.iloc[...]
+Select based on values	df[condition]
+
+#Key distinction: .loc[0:2] includes row label 2, while .iloc[0:2] stops before position 2.
+
+########################################
+##Add or change a column
+
+df["Status"] = ["Pass", "Pass", "Review"]
+
+# Create a calculated column
+df["Concentration_ug_mL"] = df["Concentration_mg_mL"] * 1000
+
+
+#######################################
+##Sort data
+
+df.sort_values("Concentration_mg_mL")                 # Low to high
+df.sort_values("Concentration_mg_mL", ascending=False) # High to low
+
+################################
+
+##Missing values
+
+df.isna()              # True/False table of missing values
+df.isna().sum()        # Missing-value count per column
+
+df.dropna()            # Remove rows containing missing values
+df.fillna(0)           # Replace missing values with 0
+
+##############################################
+
+##Read and save files
+
+df = pd.read_csv("protein_results.csv")
+df = pd.read_excel("protein_results.xlsx")
+
+df.to_csv("clean_results.csv", index=False)
+df.to_excel("clean_results.xlsx", index=False)
+
+####################################
+
+#Group and summarise
+
+# Mean concentration per protein
+df.groupby("Protein")["Concentration_mg_mL"].mean()
+
+# Several statistics
+df.groupby("Protein")["Concentration_mg_mL"].agg(["mean", "min", "max"])
+
+#########################################
+##Combine DataFrames
+
+# Add rows from another DataFrame
+combined = pd.concat([df1, df2], ignore_index=True)
+
+# Join tables using a shared column
+merged = pd.merge(df1, df2, on="Sample_ID", how="left")
+
+###################################
+
+#Useful pattern
+
+df = pd.read_csv("results.csv")
+
+print(df.head())
+print(df.info())
+
+clean_df = df.dropna()
+high_quality = clean_df[clean_df["Quality_Score"] >= 0.8]
+
+high_quality.to_csv("high_quality_results.csv", index=False)
+
+
+#######################################
+
